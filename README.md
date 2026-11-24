@@ -12,6 +12,20 @@
 
 [![Claude: скачать коннектор](docs/assets/install-claude.svg)](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb) [![Codex: промпт и команда](docs/assets/install-codex.svg)](#установка-в-codex)
 
+### Как пользоваться
+
+После установки добавьте **«через Arc»** к просьбе в чате Codex или Claude. Скопируйте пример.
+
+```text
+Через Arc открой example.com и прочитай заголовок.
+```
+
+Или укажите браузер в конце просьбы: «Найди на Авито три объявления о продаже велосипеда до 20 000 ₽ **через Arc**».
+
+Для серии однотипных действий попросите: «Выполни это одной серией». Если пользуетесь обоими клиентами, обновите оба подключения до 0.6.0. Сервер координирует доступ чатов к расширению.
+
+По умолчанию агент видит **только вкладки, которые открыл сам**. Ваши вкладки ему не видны. Это можно поменять в окне расширения.
+
 ### Установка в Codex
 
 Нужны Mac, Arc и приложение Codex. Оба способа устанавливают MCP-сервер `arc` и подготавливают расширение с локальным ключом подключения.
@@ -44,18 +58,6 @@
 
 Для установки нужны Mac, Arc и приложение [Claude для Mac](https://claude.ai/download).
 
-### Как пользоваться
-
-Попросите выбранного агента выполнить действие в Arc:
-
-- «Через Agent for Arc открой example.com и перескажи, что там»
-- «Открой в Arc сайт погоды и скажи, будет ли завтра дождь»
-- «Найди в Arc на Авито велосипеды до 20 000 ₽ и пришли 5 ссылок»
-
-Для серии однотипных действий попросите: «Выполни это одной серией». Если пользуетесь обоими клиентами, обновите оба подключения до 0.6.0. Сервер координирует доступ чатов к расширению.
-
-По умолчанию агент видит **только вкладки, которые открыл сам**. Ваши вкладки ему не видны. Это можно поменять в окне расширения.
-
 ### Обновление
 
 Для Codex повторите установку одним из способов выше. Для Claude скачайте новый `.mcpb` и откройте его. Оба способа обновляют общее расширение Arc и сохраняют локальный ключ, настройки и прежние пути. Если интерфейс расширения остался старым, нажмите ↻ в `arc://extensions`. Старые имена файлов релиза и папок `claude-for-arc` сохранены для совместимости.
@@ -66,7 +68,7 @@
 |---|---|
 | В окне расширения «Сервер не запущен» | Откройте выбранный клиент. В Codex проверьте `arc` в Settings → MCP servers, затем откройте новый чат. В Claude проверьте Agent for Arc в Settings → Extensions. |
 | «Ключи не совпадают» | Повторите установку для выбранного клиента, чтобы подготовить локальный ключ. Перезапустите клиент, затем нажмите ↻ у расширения в `arc://extensions`. Ключ Claude API здесь не используется. |
-| Агент пытается открыть Chrome вместо Arc | Откажитесь и напишите прямо: «через Agent for Arc …». |
+| Агент пытается открыть Chrome вместо Arc | Откажитесь и напишите прямо: «сделай это через Arc». |
 | Ссылка на коннектор открывает 404 | Откройте [последний релиз](https://github.com/eburinu/agent-for-arc/releases/latest) и скачайте коннектор из списка файлов. |
 | На каком-то сайте не срабатывает клик | Бывает на сайтах со сложными формами или защитой от ботов. Попросите агента попробовать по-другому или сделайте этот шаг сами. |
 
@@ -105,6 +107,20 @@ One local MCP server and one Arc extension work with either client. Choose a con
 
 [![Claude: download connector](docs/assets/install-claude.svg)](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb) [![Codex: prompt and terminal command](docs/assets/install-codex.svg)](#install-in-codex)
 
+### How to use
+
+Once installed, add **“via Arc”** to any request in a Codex or Claude chat. Copy this example.
+
+```text
+Open example.com and read the heading via Arc.
+```
+
+You can also start with “Via Arc, find three used bikes under $200 on Craigslist.”
+
+For repeated actions, ask: "Do this as one sequence." If you use both clients, update both connections to 0.6.0. The server coordinates extension access between chats.
+
+By default the agent sees **only the tabs it opened itself**. Your own tabs stay hidden. You can change this in the extension window.
+
 ### Install in Codex
 
 You need a Mac, Arc, and the Codex app. Both options register the `arc` MCP server and prepare the extension with a local connection key.
@@ -113,7 +129,7 @@ You need a Mac, Arc, and the Codex app. Both options register the `arc` MCP serv
 
 ```text
 Install Agent for Arc for Codex on this Mac from the latest release at https://github.com/eburinu/agent-for-arc/releases/latest.
-Download Agent for Arc-codex.zip and its .sha256 file, verify the checksum, extract the archive, and run install.sh.
+Download claude-for-arc-codex.zip and its .sha256 file, verify the checksum, extract the archive, and run install.sh.
 Show me the first-time step in Arc and remind me to restart Codex.
 ```
 
@@ -137,18 +153,6 @@ For a first-time install, turn on **Developer mode** in Arc, click **Load unpack
 
 You need a Mac, Arc, and the [Claude app for Mac](https://claude.ai/download).
 
-### How to use
-
-Ask your chosen agent to do something in Arc:
-
-- "Using Agent for Arc, open example.com and summarize it"
-- "Open a weather site in Arc and tell me if it will rain tomorrow"
-- "In Arc, find used bikes under $200 on Craigslist and send me 5 links"
-
-For repeated actions, ask: "Do this as one sequence." If you use both clients, update both connections to 0.6.0. The server coordinates extension access between chats.
-
-By default the agent sees **only the tabs it opened itself**. Your own tabs stay hidden. You can change this in the extension window.
-
 ### Updating
 
 For Codex, repeat either install option above. For Claude, download and open the new `.mcpb`. Both options update the shared Arc extension and retain the local key, settings and existing paths. If the extension still shows the old interface, click ↻ at `arc://extensions`. Release filenames and `claude-for-arc` directories retain their old names for compatibility.
@@ -159,7 +163,7 @@ For Codex, repeat either install option above. For Claude, download and open the
 |---|---|
 | The extension says the server is not running | Open your chosen client. In Codex, check `arc` under Settings → MCP servers, then open a new chat. In Claude, check Agent for Arc under Settings → Extensions. |
 | Keys don't match | Run the installer for your chosen client again to prepare the local key. Restart the client, then click ↻ for the extension at `arc://extensions`. This key is unrelated to the Claude API. |
-| The agent tries to open Chrome instead of Arc | Decline and say it directly: "using Agent for Arc, …". |
+| The agent tries to open Chrome instead of Arc | Decline and say it directly: "do this via Arc". |
 | The connector link shows 404 | Open the [latest release](https://github.com/eburinu/agent-for-arc/releases/latest) and download the connector from its assets. |
 | A click doesn't work on some site | Happens on sites with complex forms or bot protection. Ask the agent to try another way or do that step yourself. |
 | A site asks you to select a file | Use the system picker yourself, or use `element_fill` with `file: { name, base64, mime_type }` to attach supplied bytes (up to 1 MiB, with optional `mime_type`). The tool accepts a filename and contents. |
