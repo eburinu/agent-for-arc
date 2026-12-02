@@ -136,8 +136,11 @@ test("one explicit browser selection rejects the other browser and keeps the exi
   const dir = fs.mkdtempSync(path.join(DATA_DIR, "target-"));
   fs.writeFileSync(path.join(dir, "token"), TOKEN + "\n");
   const search = "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  const chrome = "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
   const zen = "moz-extension://11111111-2222-4333-8444-555555555555";
   configureBrowser(dir, "search", search);
+  assert.throws(() => configureBrowser(dir, "chrome", search), /another browser/);
+  configureBrowser(dir, "chrome", chrome);
   configureBrowser(dir, "zen", zen);
   const server = startServer({ CFA_DATA_DIR: dir });
   const call = (name, args = {}) => server.rpc("tools/call", { name, arguments: args });
@@ -148,6 +151,7 @@ test("one explicit browser selection rejects the other browser and keeps the exi
   try {
     await server.waitFor("registered 1 tools");
     assert.equal(state(await call("browser_status")).selected, "arc");
+    assert.equal((await connectExtension({ origin: chrome })).refusedStatus, 403);
     assert.equal((await connectExtension({ origin: search })).refusedStatus, 403);
     assert.equal(state(await call("browser_select", { browser: "search" })).selected, "search");
     assert.equal((await connectExtension()).refusedStatus, 403);
@@ -175,6 +179,12 @@ test("one explicit browser selection rejects the other browser and keeps the exi
     await server.waitFor("registered 1 tools", 5000, 3);
     assert.equal((await call("tab_list")).result.isError, false);
     zenClient.ws.close();
+    assert.equal(state(await call("browser_select", { browser: "chrome" })).selected, "chrome");
+    assert.equal((await connectExtension({ origin: zen })).refusedStatus, 403);
+    const chromeClient = await connectExtension({ origin: chrome, tools: [TOOL], onCall: fakeReply });
+    await server.waitFor("registered 1 tools", 5000, 4);
+    assert.equal((await call("tab_list")).result.isError, false);
+    chromeClient.ws.close();
     searchClient.ws.close();
   } finally {
     arc.ws.close();

@@ -30,5 +30,6 @@ rm -f "$OUT/claude-for-arc-$VERSION.mcpb"
 npx -y @anthropic-ai/mcpb@2.1.2 pack "$STAGE" "$OUT/claude-for-arc-$VERSION.mcpb"
 # Fixed name for the release asset, so .../releases/latest/download/claude-for-arc.mcpb always works.
 cp "$OUT/claude-for-arc-$VERSION.mcpb" "$OUT/claude-for-arc.mcpb"
-(cd "$OUT" && shasum -a 256 "claude-for-arc-$VERSION.mcpb" > "claude-for-arc-$VERSION.mcpb.sha256")
+(cd "$OUT" && shasum -a 256 "claude-for-arc-$VERSION.mcpb" > "claude-for-arc-$VERSION.mcpb.sha256"
+ shasum -a 256 claude-for-arc.mcpb > claude-for-arc.mcpb.sha256)
 echo "Готово: dist/claude-for-arc-$VERSION.mcpb"

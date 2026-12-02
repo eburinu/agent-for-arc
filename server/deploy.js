@@ -67,7 +67,7 @@ function writeKey(target, token) {
 /**
  * @returns {{target: string, version: string, fresh: boolean, updated: boolean} | null}
  */
-function deployExtension({ token, dataDir, log, search = false }) {
+function deployExtension({ token, dataDir, log, browser = "arc" }) {
   if (process.env.CFA_DEPLOY_EXTENSION !== "1") return null;
   const source = path.join(__dirname, "..", "extension");
   const version = readVersion(source);
@@ -75,8 +75,8 @@ function deployExtension({ token, dataDir, log, search = false }) {
     log(`No extension in ${source}; skipping deploy`);
     return null;
   }
-  const target = search ? path.join(dataDir, "search-extension") : chooseTarget(dataDir);
-  if (search) fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  const target = browser === "arc" ? chooseTarget(dataDir) : path.join(dataDir, `${browser}-extension`);
+  if (browser !== "arc") fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const installed = readVersion(target);
   const fresh = installed === null;
   const updated = fresh ||
@@ -86,6 +86,14 @@ function deployExtension({ token, dataDir, log, search = false }) {
     const staging = `${target}.new-${process.pid}`;
     fs.rmSync(staging, { recursive: true, force: true });
     fs.cpSync(source, staging, { recursive: true, filter: (p) => path.basename(p) !== "key.json" });
+    if (browser === "chrome") {
+      // Chrome uses the path for an unpacked extension without a manifest key.
+      // Keep Arc's existing key and ID intact in the Arc copy.
+      const file = path.join(staging, "manifest.json");
+      const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+      delete manifest.key;
+      fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n");
+    }
     writeKey(staging, token);
     fs.rmSync(target, { recursive: true, force: true });
     fs.renameSync(staging, target);
@@ -93,15 +101,15 @@ function deployExtension({ token, dataDir, log, search = false }) {
   } else if (writeKey(target, token)) {
     log(`Connection key updated in ${target}`);
   }
-  if (!search && fresh && process.env.CFA_NO_OPEN !== "1") {
+  if (browser === "arc" && fresh && process.env.CFA_NO_OPEN !== "1") {
     // First install: show the user where to load it. Arc opens its extensions
     // page; Finder shows the folder to drag into "Load unpacked".
     execFile("open", ["-a", "Arc", "arc://extensions"], () => {});
     execFile("open", ["-R", target], () => {});
   }
   const result = { target, version: updated ? version : installed, fresh, updated };
-  if (search) {
-    // Search derives the unpacked extension ID from the source folder.
+  if (browser !== "arc") {
+    // Both browsers derive this unpacked extension's ID from its source folder.
     const bytes = createHash("sha256").update(fs.realpathSync(target)).digest("hex").slice(0, 32);
     const id = bytes.replace(/./g, digit => "abcdefghijklmnop"[parseInt(digit, 16)]);
     result.origin = `chrome-extension://${id}`;

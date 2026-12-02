@@ -126,6 +126,12 @@ function install() {
   console.log(prepared.fresh
     ? `Arc → Developer mode → Load unpacked → ${prepared.target}`
     : `Arc extension folder / Папка расширения Arc: ${prepared.target}`);
+  if (prepared.chrome) {
+    console.log(`chrome://extensions → Developer mode → Load unpacked → ${prepared.chrome.target}`);
+  }
+  if (prepared.search) {
+    console.log(`Search → Settings → Extensions → Choose → ${prepared.search.target}`);
+  }
   if (prepared.updated && !prepared.fresh) {
     console.log("If Arc still shows the old extension, click ↻ at arc://extensions. / Если в Arc осталась старая версия, нажмите ↻ в arc://extensions.");
   }

@@ -124,20 +124,47 @@ if (["--browser-status", "--configure-browser", "--select-browser"].includes(com
   return;
 }
 
-if (command === "--prepare-extension" || command === "--prepare-search-extension") {
-  const prepared = deployExtension({
-    token: loadOrCreateToken(), dataDir: DATA_DIR, log, search: command === "--prepare-search-extension",
-  });
-  if (prepared?.origin && !readBrowsers(DATA_DIR).origins.search) {
-    configureBrowser(DATA_DIR, "search", prepared.origin);
+function prepareExtension(token, browser) {
+  const prepared = deployExtension({ token, dataDir: DATA_DIR, log, browser });
+  if (prepared?.origin) configureBrowser(DATA_DIR, browser, prepared.origin);
+  return prepared;
+}
+
+function prepareInstalledBrowsers(token) {
+  const prepared = {};
+  if (process.env.CFA_DEPLOY_EXTENSION !== "1") return prepared;
+  for (const [browser, app] of [["chrome", "Google Chrome.app"], ["search", "Search.app"]]) {
+    const installed = ["/Applications", path.join(os.homedir(), "Applications")].some((dir) =>
+      fs.existsSync(path.join(dir, app)));
+    if (!installed) continue;
+    try {
+      prepared[browser] = prepareExtension(token, browser);
+    } catch (error) {
+      log(`Could not prepare the ${NAMES[browser]} extension: ${error.message}`);
+    }
   }
-  process.stdout.write(JSON.stringify(prepared) + "\n");
+  return prepared;
+}
+
+const preparation = new Map([
+  ["--prepare-extension", "arc"],
+  ["--prepare-chrome-extension", "chrome"],
+  ["--prepare-search-extension", "search"],
+]).get(command);
+if (preparation) {
+  try {
+    const token = loadOrCreateToken();
+    const prepared = prepareExtension(token, preparation);
+    if (preparation === "arc" && prepared) Object.assign(prepared, prepareInstalledBrowsers(token));
+    process.stdout.write(JSON.stringify(prepared) + "\n");
+  } catch (error) {
+    log(error.message);
+    process.exitCode = 1;
+  }
   return;
 }
 
 const TOKEN = loadOrCreateToken();
-let config = readBrowsers(DATA_DIR);
-let targetOrigin = originOverride || config.origins[config.selected];
 
 let deployed = null;
 try {
@@ -145,6 +172,9 @@ try {
 } catch (error) {
   log(`Could not place the extension: ${error.message}`);
 }
+const deployedBrowsers = { arc: deployed, ...prepareInstalledBrowsers(TOKEN) };
+let config = readBrowsers(DATA_DIR);
+let targetOrigin = originOverride || config.origins[config.selected];
 let reloadSent = false;
 
 function mac(...parts) {
@@ -273,10 +303,12 @@ function handleConnection(ws, req) {
       // The folder holds a newer version than the one running: have the
       // extension reload itself from disk. Once per server run, so an
       // extension loaded from some other folder cannot loop.
-      if (config.selected === "arc" && deployed && typeof message.version === "string" &&
-          isNewer(deployed.version, message.version) && !reloadSent) {
+      // Search installs its own copy; its Settings page controls reloading from disk.
+      const installed = config.selected === "search" ? null : deployedBrowsers[config.selected];
+      if (installed && typeof message.version === "string" &&
+          isNewer(installed.version, message.version) && !reloadSent) {
         reloadSent = true;
-        log(`Extension ${message.version} is running, ${deployed.version} is on disk; asking it to reload`);
+        log(`Extension ${message.version} is running, ${installed.version} is on disk; asking it to reload`);
         ws.send(JSON.stringify({ type: "reload" }));
         return;
       }
@@ -562,7 +594,7 @@ async function handleMCPRequest(request) {
           capabilities: { tools: { listChanged: true } },
           serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
           instructions:
-            "Controls Arc, Search, or Zen through the Agent for Arc extension. " +
+            "Controls Arc, Chrome, Search, or Zen through the Agent for Arc extension. " +
             "When the user explicitly names a browser, use browser_select and then start with tab_create or tab_list. " +
             "Use run_steps for sequences and target elements by visible text or label. " +
             "By default the extension limits access to tabs opened through its tools. " +

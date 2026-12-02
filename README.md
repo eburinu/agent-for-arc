@@ -2,50 +2,45 @@
 
 **[Русский](#русский) · [English](#english)**
 
+**Arc, Chrome, Search · Codex, Claude Desktop · macOS**
+
 ---
 
 ## Русский
 
-Управляйте **Arc из Codex или Claude на Mac**.
+Управляйте **Arc, Chrome или Search из Codex и Claude Desktop на Mac**. Для Zen доступна экспериментальная сборка.
 
-Один локальный MCP-сервер и одно расширение Arc работают с обоими клиентами. Выберите подключение ниже. Для Codex не нужны приложение Claude, аккаунт Claude или ключ Claude API. Ключ связи сервера с расширением создаётся на вашем Mac автоматически.
+Установите коннектор для своего клиента, затем один раз загрузите расширение в нужный браузер. **Ключ создаётся автоматически на вашем Mac.** Для Codex достаточно самого приложения Codex.
 
 [![Claude: скачать коннектор](docs/assets/install-claude.svg)](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb) [![Codex: промпт и команда](docs/assets/install-codex.svg)](#установка-в-codex)
 
 ### Как пользоваться
 
-После установки добавьте **«через Arc»** к просьбе в чате Codex или Claude. Скопируйте пример.
+После установки укажите браузер в запросе Codex или Claude.
 
 ```text
 Через Arc открой example.com и прочитай заголовок.
+Через Chrome открой тестовую форму и заполни поля «Имя» и «Фамилия».
 ```
 
 Или укажите браузер в конце просьбы: «Найди на Авито три объявления о продаже велосипеда до 20 000 ₽ **через Arc**».
 
-Для серии однотипных действий попросите: «Выполни это одной серией». Если пользуетесь обоими клиентами, обновите оба подключения до 0.6.0. Сервер координирует доступ чатов к расширению.
+Для серии однотипных действий попросите: «Выполни это одной серией». Если пользуетесь обоими клиентами, обновите оба подключения до одной версии. Сервер координирует доступ чатов к расширению.
 
 По умолчанию агент видит **только вкладки, которые открыл сам**. Ваши вкладки ему не видны. Это можно поменять в окне расширения.
 
-#### Выбор браузера
-
-Коннектор `arc` подключается к одному браузеру за раз. После установки и привязки расширения скажите в чате «через Search», «через Zen» или «через Arc». При переключении начните с новой вкладки или запросите список вкладок заново.
-
-Для Search подготовьте папку командой ниже и добавьте её как распакованное расширение в настройках Search. После обновления папки нажмите **Reload** в Search. Для разработки под Zen в репозитории есть сборка Firefox и установщик локального Native Messaging host.
-
-```bash
-/bin/bash "$HOME/Library/Application Support/claude-for-arc/codex/start.sh" --prepare-search-extension
-```
+Коннектор `arc` работает с одним браузером за раз. Чтобы переключиться, укажите в следующем запросе «через Chrome», «через Search» или «через Arc». Начните с новой вкладки или попросите заново показать доступные вкладки.
 
 ### Установка в Codex
 
-Нужны Mac, Arc и приложение Codex. Оба способа устанавливают MCP-сервер `arc` и подготавливают расширение с локальным ключом подключения.
+Нужны Mac, приложение Codex и один из поддерживаемых браузеров. Оба варианта добавляют коннектор `arc` в Codex.
 
 **Вариант 1. Вставьте в локальный чат Codex**
 
 ```text
 Установи Agent for Arc для Codex на этом Mac из последнего релиза https://github.com/eburinu/agent-for-arc/releases/latest.
 Скачай claude-for-arc-codex.zip и файл .sha256, сверь контрольную сумму, распакуй архив и запусти install.sh.
-Покажи, что нужно сделать в Arc при первой установке, и напомни перезапустить Codex.
+Помоги загрузить расширение для моего браузера по README, затем напомни перезапустить Codex.
 ```
 
 **Вариант 2. Вставьте одну строку в Терминал**
@@ -54,37 +49,42 @@
 ( d=$(mktemp -d) && cd "$d" && u=https://github.com/eburinu/agent-for-arc/releases/latest/download && curl -fsSL -O "$u/claude-for-arc-codex.zip" -O "$u/claude-for-arc-codex.zip.sha256" && shasum -a 256 -c claude-for-arc-codex.zip.sha256 && ditto -x -k claude-for-arc-codex.zip . && bash claude-for-arc-codex/install.sh )
 ```
 
-При первой установке в Arc включите **Developer mode**, нажмите **Load unpacked** и выберите папку из Finder. Если расширение уже установлено из той же папки, повторно добавлять его не нужно. Установщик обновляет его файлы. Если в Arc осталась старая версия, нажмите ↻ у расширения в `arc://extensions`. Перезапустите Codex и в новом чате попросите: «Через Arc открой example.com и прочитай заголовок».
+Перезапустите Codex, затем выполните [настройку браузера](#установка-расширения-в-браузер).
 
-### Установка в Claude
+### Установка в Claude Desktop
 
-**Скачайте коннектор и откройте его. Затем один раз разрешите расширение в Arc.**
+1. Скачайте [Agent for Arc для Claude](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb).
+2. Откройте скачанный `.mcpb` двойным щелчком и нажмите **Install**. Если файл не открывается в Claude Desktop, импортируйте его через **Settings → Desktop app → Extensions → Manage → Advanced settings → Install Extension**. В прежней версии настроек начните с **Settings → Extensions**. [Справка Claude](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
+3. Выполните [настройку браузера](#установка-расширения-в-браузер).
 
-1. Нажмите **[Скачать Agent for Arc](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb)**.
-2. Откройте скачанный `.mcpb` двойным щелчком. В Claude нажмите **«Установить»**.
-3. В открывшемся Arc включите **Developer mode** → **Load unpacked** и выберите папку `extension`, которую откроет Finder (`~/claude-for-arc/extension`).
+### Установка расширения в браузер
 
-**Готово.** Нажмите значок расширения в Arc: статус должен быть **«Подключено»**. Больше ничего настраивать не нужно. Ключ подключения добавляется автоматически.
+| Браузер | Как загрузить расширение |
+|---|---|
+| Arc | `arc://extensions` → **Developer mode** → **Load unpacked** → `~/claude-for-arc/extension` или папка, которую открыл установщик |
+| Chrome | `chrome://extensions` → **Developer mode** → **Load unpacked** → `~/Library/Application Support/claude-for-arc/chrome-extension` |
+| Search | **Settings → Extensions → Choose** → `~/Library/Application Support/claude-for-arc/search-extension` → **Load Extension → Add Extension** |
+| Zen | [Экспериментальная установка](zen/README.md). Временное расширение нужно загрузить снова после перезапуска Zen. |
 
-Для установки нужны Mac, Arc и приложение [Claude для Mac](https://claude.ai/download).
+Нужной папки пока нет? Откройте или перезапустите Codex либо Claude Desktop после установки браузера. В диалоге выбора папки нажмите **⌘⇧G**, вставьте путь и подтвердите. В новом чате попробуйте «Через Chrome открой example.com и прочитай заголовок» или укажите свой браузер. В окне расширения выбранного браузера появится статус **«Подключено»**.
 
 ### Обновление
 
-Для Codex повторите установку одним из способов выше. Для Claude скачайте новый `.mcpb` и откройте его. Оба способа обновляют общее расширение Arc и сохраняют локальный ключ, настройки и прежние пути. Если интерфейс расширения остался старым, нажмите ↻ в `arc://extensions`. Старые имена файлов релиза и папок `claude-for-arc` сохранены для совместимости.
+Для Codex повторите установку одним из способов выше. Для Claude скачайте новый `.mcpb` и откройте его. Локальный ключ, настройки и пути сохраняются. Если браузер показывает старую версию расширения, нажмите **Reload** на его странице расширений. Старые имена файлов релиза и папок `claude-for-arc` сохранены для совместимости.
 
 ### Если не подключается
 
 | Что видно | Что сделать |
 |---|---|
 | В окне расширения «Сервер не запущен» | Откройте выбранный клиент. В Codex проверьте `arc` в Settings → MCP servers, затем откройте новый чат. В Claude проверьте Agent for Arc в Settings → Extensions. |
-| «Ключи не совпадают» | Повторите установку для выбранного клиента, чтобы подготовить локальный ключ. Перезапустите клиент, затем нажмите ↻ у расширения в `arc://extensions`. Ключ Claude API здесь не используется. |
-| Агент пытается открыть Chrome вместо Arc | Откажитесь и напишите прямо: «сделай это через Arc». |
+| «Ключи не совпадают» | Повторите установку для выбранного клиента, чтобы подготовить локальный ключ. Перезапустите клиент, затем нажмите **Reload** у расширения в выбранном браузере. |
+| Агент выбрал другой браузер | Укажите нужное подключение в запросе, например «сделай это через Search». |
 | Ссылка на коннектор открывает 404 | Откройте [последний релиз](https://github.com/eburinu/agent-for-arc/releases/latest) и скачайте коннектор из списка файлов. |
 | На каком-то сайте не срабатывает клик | Бывает на сайтах со сложными формами или защитой от ботов. Попросите агента попробовать по-другому или сделайте этот шаг сами. |
 
 ### Настройки и безопасность
 
-- Всё работает только на вашем Mac. Сервер и расширение общаются через `127.0.0.1` и перед любой командой проверяют друг друга по секретному ключу. Сайты, другие расширения и чужие программы подключиться не могут.
+- Сервер и расширение общаются на вашем Mac через `127.0.0.1` и проверяют друг друга по локальному ключу. Результаты команд получает выбранный MCP-клиент.
 - Поля паролей, одноразовых кодов и данных карт агент **не читает и не заполняет**.
 - Открываются только обычные сайты (`http`/`https`). Страницы настроек, файлы и магазины расширений — нет.
 - По умолчанию в чёрном списке менеджеры паролей. Список можно дополнить.
@@ -104,53 +104,46 @@
 ### Удаление
 
 1. В Claude удалите Agent for Arc в настройках расширений. В Codex удалите `arc` в **Settings → MCP servers**.
-2. В Arc: `arc://extensions` → Agent for Arc → «Удалить».
+2. Удалите Agent for Arc на странице расширений каждого браузера, где его установили.
 3. Удалите папки `~/claude-for-arc` и `~/Library/Application Support/claude-for-arc`.
 
 ---
 
 ## English
 
-Control **Arc from Codex or Claude on your Mac**.
+Control **Arc, Chrome, or Search from Codex and Claude Desktop on macOS**. An experimental Zen build is also available.
 
-One local MCP server and one Arc extension work with either client. Choose a connection below. Codex does not require the Claude app, a Claude account or a Claude API key. The server and extension connection key is generated automatically on your Mac.
+Install the connector for your client, then load the extension once in the browser you want to use. **The connection key is generated automatically on your Mac.**
 
 [![Claude: download connector](docs/assets/install-claude.svg)](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb) [![Codex: prompt and terminal command](docs/assets/install-codex.svg)](#install-in-codex)
 
 ### How to use
 
-Once installed, add **“via Arc”** to any request in a Codex or Claude chat. Copy this example.
+Once installed, name the browser in your Codex or Claude request.
 
 ```text
 Open example.com and read the heading via Arc.
+Via Chrome, open the test form and fill the First name and Last name fields.
 ```
 
 You can also start with “Via Arc, find three used bikes under $200 on Craigslist.”
 
-For repeated actions, ask: "Do this as one sequence." If you use both clients, update both connections to 0.6.0. The server coordinates extension access between chats.
+For repeated actions, ask: "Do this as one sequence." If you use both clients, update both connectors to the same version. The server coordinates extension access between chats.
 
 By default the agent sees **only the tabs it opened itself**. Your own tabs stay hidden. You can change this in the extension window.
 
-#### Choose a browser
-
-The `arc` connector uses one browser at a time. Once the extension is installed and paired, name it in your request: “via Search”, “via Zen”, or “via Arc”. After switching, open a new tab or list tabs again.
-
-For Search, prepare the folder with the command below and load it as an unpacked extension in Search settings. Use **Reload** in Search after updating the folder. The repository provides a Firefox build and a local Native Messaging host installer for Zen development.
-
-```bash
-/bin/bash "$HOME/Library/Application Support/claude-for-arc/codex/start.sh" --prepare-search-extension
-```
+The `arc` connector uses one browser at a time. To switch, say “via Chrome”, “via Search”, or “via Arc” in your next request. Open a new tab or list available tabs again after switching.
 
 ### Install in Codex
 
-You need a Mac, Arc, and the Codex app. Both options register the `arc` MCP server and prepare the extension with a local connection key.
+You need a Mac, the Codex app, and one supported browser. Either option adds the `arc` connector to Codex.
 
 **Option 1. Paste into a local Codex chat**
 
 ```text
 Install Agent for Arc for Codex on this Mac from the latest release at https://github.com/eburinu/agent-for-arc/releases/latest.
 Download claude-for-arc-codex.zip and its .sha256 file, verify the checksum, extract the archive, and run install.sh.
-Show me the first-time step in Arc and remind me to restart Codex.
+Help me load the extension for my browser using the README, then remind me to restart Codex.
 ```
 
 **Option 2. Paste one line into Terminal**
@@ -159,38 +152,43 @@ Show me the first-time step in Arc and remind me to restart Codex.
 ( d=$(mktemp -d) && cd "$d" && u=https://github.com/eburinu/agent-for-arc/releases/latest/download && curl -fsSL -O "$u/claude-for-arc-codex.zip" -O "$u/claude-for-arc-codex.zip.sha256" && shasum -a 256 -c claude-for-arc-codex.zip.sha256 && ditto -x -k claude-for-arc-codex.zip . && bash claude-for-arc-codex/install.sh )
 ```
 
-For a first-time install, turn on **Developer mode** in Arc, click **Load unpacked**, and select the folder Finder opens. If the extension is already loaded from the same folder, do not add it again. The installer updates its files. If Arc still shows the old version, click ↻ for the extension at `arc://extensions`. Restart Codex and ask in a new chat: "Open example.com in Arc and read its heading."
+Restart Codex, then [load the browser extension](#load-the-browser-extension).
 
-### Install in Claude
+### Install in Claude Desktop
 
-**Download and open the connector. Then allow the extension in Arc once.**
+1. Download [Agent for Arc for Claude](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb).
+2. Double-click the downloaded `.mcpb` and click **Install**. If the file does not open in Claude Desktop, import it from **Settings → Desktop app → Extensions → Manage → Advanced settings → Install Extension**. In the older layout, start at **Settings → Extensions**. [Claude Help](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
+3. [Load the browser extension](#load-the-browser-extension).
 
-1. Click **[Download Agent for Arc](https://github.com/eburinu/agent-for-arc/releases/latest/download/claude-for-arc.mcpb)**.
-2. Double-click the downloaded `.mcpb`. In Claude, click **Install**.
-3. In Arc, which opens automatically, enable **Developer mode** → **Load unpacked** and choose the `extension` folder opened by Finder (`~/claude-for-arc/extension`).
+### Load the browser extension
 
-**Done.** Click the extension icon in Arc; its status should say **Connected**. No other setup is needed. The connection key is added automatically.
+| Browser | Where to load the extension |
+|---|---|
+| Arc | `arc://extensions` → **Developer mode** → **Load unpacked** → `~/claude-for-arc/extension` or the folder shown by the installer |
+| Chrome | `chrome://extensions` → **Developer mode** → **Load unpacked** → `~/Library/Application Support/claude-for-arc/chrome-extension` |
+| Search | **Settings → Extensions → Choose** → `~/Library/Application Support/claude-for-arc/search-extension` → **Load Extension → Add Extension** |
+| Zen | [Experimental setup](zen/README.md). Load the temporary add-on again after restarting Zen. |
 
-You need a Mac, Arc, and the [Claude app for Mac](https://claude.ai/download).
+If the folder is missing, open or restart Codex or Claude Desktop after installing the browser. In the folder picker, press **⌘⇧G** to paste the path. In a new chat, try “Open example.com and read the heading via Chrome” or name your browser. The extension popup in the selected browser should say **Connected**.
 
 ### Updating
 
-For Codex, repeat either install option above. For Claude, download and open the new `.mcpb`. Both options update the shared Arc extension and retain the local key, settings and existing paths. If the extension still shows the old interface, click ↻ at `arc://extensions`. Release filenames and `claude-for-arc` directories retain their old names for compatibility.
+For Codex, repeat either install option above. For Claude, download and open the new `.mcpb`. Both options retain the local key, settings and paths. If the browser still shows the old extension version, click **Reload** on its extensions page. Release filenames and `claude-for-arc` directories retain their old names for compatibility.
 
 ### If it won't connect
 
 | What you see | What to do |
 |---|---|
 | The extension says the server is not running | Open your chosen client. In Codex, check `arc` under Settings → MCP servers, then open a new chat. In Claude, check Agent for Arc under Settings → Extensions. |
-| Keys don't match | Run the installer for your chosen client again to prepare the local key. Restart the client, then click ↻ for the extension at `arc://extensions`. This key is unrelated to the Claude API. |
-| The agent tries to open Chrome instead of Arc | Decline and say it directly: "do this via Arc". |
+| Keys don't match | Run the installer for your chosen client again to prepare the local key. Restart the client, then click **Reload** for the extension in the selected browser. |
+| The agent picked a different browser | Name the connection in your request, for example “do this via Search”. |
 | The connector link shows 404 | Open the [latest release](https://github.com/eburinu/agent-for-arc/releases/latest) and download the connector from its assets. |
 | A click doesn't work on some site | Happens on sites with complex forms or bot protection. Ask the agent to try another way or do that step yourself. |
 | A site asks you to select a file | Use the system picker yourself, or use `element_fill` with `file: { name, base64, mime_type }` to attach supplied bytes (up to 1 MiB, with optional `mime_type`). The tool accepts a filename and contents. |
 
 ### Settings and security
 
-- Everything stays on your Mac. The server and the extension talk over `127.0.0.1` and prove a shared secret key to each other before any command. Websites, other extensions and other programs cannot connect.
+- The server and extension talk over `127.0.0.1` on your Mac and authenticate using a local key. Your selected MCP client receives tool results.
 - The agent **never reads or fills** password, one-time code or card fields.
 - Only regular websites (`http`/`https`) can be opened — no settings pages, local files or extension stores.
 - Password managers are blocked by default. You can add more sites.
@@ -210,7 +208,7 @@ The extension window also shows an activity log. Programs running on your Mac as
 ### Uninstall
 
 1. In Claude, uninstall Agent for Arc in Settings → Extensions. In Codex, remove `arc` in **Settings → MCP servers**.
-2. In Arc: `arc://extensions` → Agent for Arc → Remove.
+2. Remove Agent for Arc from the extensions page of each browser where you loaded it.
 3. Delete the folders `~/claude-for-arc` and `~/Library/Application Support/claude-for-arc`.
 
 ---
@@ -225,7 +223,11 @@ node tests/live-arc.mjs                                # every tool in a real Ar
 node tests/live-speed.mjs                              # 10 messages: one call per action vs run_steps, no double sends
 bash scripts/make-mcpb.sh                              # connector: dist/claude-for-arc.mcpb
 bash scripts/make-codex.sh  # dist/claude-for-arc-codex.zip
-gh release create v<version> dist/claude-for-arc.mcpb dist/claude-for-arc-codex.zip
+git tag v<version>
+git push origin v<version>
+gh release create v<version> --verify-tag \
+  dist/claude-for-arc.mcpb dist/claude-for-arc.mcpb.sha256 \
+  dist/claude-for-arc-codex.zip dist/claude-for-arc-codex.zip.sha256
 ```
 
 Versions in `extension/manifest.json`, `server/package.json` and `mcpb/manifest.json` must match; bump them for every release so the extension folder gets refreshed.
