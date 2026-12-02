@@ -53,7 +53,7 @@ globalThis.chrome = {
   scripting: { async executeScript() { return [{ result: { text: "sel", hasSelection: true } }]; } },
   alarms: { create() {}, onAlarm: listeners() },
   action: { setBadgeText() {}, setBadgeBackgroundColor() {}, setTitle() {} },
-  runtime: { id: "dllpmmijlpleaoifjffigbcilgmhjpla", lastError: null, getManifest: () => ({ manifest_version: 3 }), onMessage: listeners(), onStartup: listeners(), onInstalled: listeners() },
+  runtime: { id: "dllpmmijlpleaoifjffigbcilgmhjpla", lastError: null, getURL: value => new URL(value, ORIGIN).href, getManifest: () => ({ manifest_version: 3 }), onMessage: listeners(), onStartup: listeners(), onInstalled: listeners() },
   permissions: { async contains() { return false; } },
 };
 globalThis.WebSocket = class extends WS { constructor(url) { super(url, { origin: ORIGIN }); } };

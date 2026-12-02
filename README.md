@@ -26,6 +26,16 @@
 
 По умолчанию агент видит **только вкладки, которые открыл сам**. Ваши вкладки ему не видны. Это можно поменять в окне расширения.
 
+#### Выбор браузера
+
+Коннектор `arc` подключается к одному браузеру за раз. После установки и привязки расширения скажите в чате «через Search», «через Zen» или «через Arc». При переключении начните с новой вкладки или запросите список вкладок заново.
+
+Для Search подготовьте папку командой ниже и добавьте её как распакованное расширение в настройках Search. После обновления папки нажмите **Reload** в Search. Для разработки под Zen в репозитории есть сборка Firefox и установщик локального Native Messaging host.
+
+```bash
+/bin/bash "$HOME/Library/Application Support/claude-for-arc/codex/start.sh" --prepare-search-extension
+```
+
 ### Установка в Codex
 
 Нужны Mac, Arc и приложение Codex. Оба способа устанавливают MCP-сервер `arc` и подготавливают расширение с локальным ключом подключения.
@@ -120,6 +130,16 @@ You can also start with “Via Arc, find three used bikes under $200 on Craigsli
 For repeated actions, ask: "Do this as one sequence." If you use both clients, update both connections to 0.6.0. The server coordinates extension access between chats.
 
 By default the agent sees **only the tabs it opened itself**. Your own tabs stay hidden. You can change this in the extension window.
+
+#### Choose a browser
+
+The `arc` connector uses one browser at a time. Once the extension is installed and paired, name it in your request: “via Search”, “via Zen”, or “via Arc”. After switching, open a new tab or list tabs again.
+
+For Search, prepare the folder with the command below and load it as an unpacked extension in Search settings. Use **Reload** in Search after updating the folder. The repository provides a Firefox build and a local Native Messaging host installer for Zen development.
+
+```bash
+/bin/bash "$HOME/Library/Application Support/claude-for-arc/codex/start.sh" --prepare-search-extension
+```
 
 ### Install in Codex
 
@@ -218,7 +238,7 @@ Layout:
 - `extension/src/background/background.js` — connection and tools;
 - `extension/src/content/content.js` — page interaction.
 
-The extension ID is pinned by the `key` in `extension/manifest.json`: `dllpmmijlpleaoifjffigbcilgmhjpla`; the server accepts only it.
+Arc's extension ID is fixed by the `key` in `extension/manifest.json`. The bridge accepts the exact origin of the selected browser and authenticates it with the local key. See [the Zen development setup](zen/README.md).
 
 For other stdio MCP clients, run `bash scripts/install.sh` with Node.js 18 or later and register the command it prints. Pass `--claude` for the legacy Claude CLI registration. Run `bash ~/claude-for-arc/scripts/doctor.sh` to check the local bridge. Build the manual archive with `bash scripts/make-release.sh`.
 

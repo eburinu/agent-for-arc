@@ -36,13 +36,14 @@ const ORIGINAL_LAUNCHER = '#!/bin/bash\nset -euo pipefail\n' +
     'exec "$release/node" "$release/server/server.js"\n';
 // Resolve the release once, so an update cannot mix files from two versions.
 // Deploy at startup as well: the bridge then asks a running old worker to reload.
-const MANAGED_LAUNCHER = ORIGINAL_LAUNCHER.replace('exec ',
+const PREVIOUS_LAUNCHER = ORIGINAL_LAUNCHER.replace('exec ',
   'export CFA_DEPLOY_EXTENSION=1 CFA_NO_OPEN=1 CFA_KEEP_INSTALLED_EXTENSION=0\nexec ');
+const MANAGED_LAUNCHER = PREVIOUS_LAUNCHER.replace('"$release/server/server.js"\n', '"$release/server/server.js" "$@"\n');
 
 function checkLauncher(launcher) {
   if (!fs.existsSync(launcher)) return;
   const content = fs.readFileSync(launcher, "utf8");
-  if (content !== ORIGINAL_LAUNCHER && content !== MANAGED_LAUNCHER) {
+  if (![ORIGINAL_LAUNCHER, PREVIOUS_LAUNCHER, MANAGED_LAUNCHER].includes(content)) {
     throw new Error(`The launcher was customized: ${launcher}. Back it up and remove it before installing.`);
   }
 }

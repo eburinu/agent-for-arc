@@ -12,6 +12,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFile } = require("child_process");
+const { createHash } = require("node:crypto");
 
 const MARKER = ".claude-for-arc";
 
@@ -66,7 +67,7 @@ function writeKey(target, token) {
 /**
  * @returns {{target: string, version: string, fresh: boolean, updated: boolean} | null}
  */
-function deployExtension({ token, dataDir, log }) {
+function deployExtension({ token, dataDir, log, search = false }) {
   if (process.env.CFA_DEPLOY_EXTENSION !== "1") return null;
   const source = path.join(__dirname, "..", "extension");
   const version = readVersion(source);
@@ -74,7 +75,8 @@ function deployExtension({ token, dataDir, log }) {
     log(`No extension in ${source}; skipping deploy`);
     return null;
   }
-  const target = chooseTarget(dataDir);
+  const target = search ? path.join(dataDir, "search-extension") : chooseTarget(dataDir);
+  if (search) fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const installed = readVersion(target);
   const fresh = installed === null;
   const updated = fresh ||
@@ -91,13 +93,20 @@ function deployExtension({ token, dataDir, log }) {
   } else if (writeKey(target, token)) {
     log(`Connection key updated in ${target}`);
   }
-  if (fresh && process.env.CFA_NO_OPEN !== "1") {
+  if (!search && fresh && process.env.CFA_NO_OPEN !== "1") {
     // First install: show the user where to load it. Arc opens its extensions
     // page; Finder shows the folder to drag into "Load unpacked".
     execFile("open", ["-a", "Arc", "arc://extensions"], () => {});
     execFile("open", ["-R", target], () => {});
   }
-  return { target, version: updated ? version : installed, fresh, updated };
+  const result = { target, version: updated ? version : installed, fresh, updated };
+  if (search) {
+    // Search derives the unpacked extension ID from the source folder.
+    const bytes = createHash("sha256").update(fs.realpathSync(target)).digest("hex").slice(0, 32);
+    const id = bytes.replace(/./g, digit => "abcdefghijklmnop"[parseInt(digit, 16)]);
+    result.origin = `chrome-extension://${id}`;
+  }
+  return result;
 }
 
 module.exports = { deployExtension, isNewer };

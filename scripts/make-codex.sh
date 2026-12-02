@@ -10,7 +10,7 @@ STAGE="$BUILD/claude-for-arc-codex"
 mkdir -p "$STAGE/server" "$STAGE/extension" "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
-cp "$ROOT"/server/{server.js,format.js,deploy.js,package.json,package-lock.json} "$STAGE/server/"
+cp "$ROOT"/server/{server.js,format.js,deploy.js,browser-target.js,package.json,package-lock.json} "$STAGE/server/"
 cp "$ROOT/codex/install.sh" "$ROOT/codex/install.cjs" "$ROOT/LICENSE" "$STAGE/"
 rsync -a --exclude /key.json "$ROOT/extension/" "$STAGE/extension/"
 (cd "$STAGE/server" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error)

@@ -20,7 +20,7 @@ done
 mkdir -p "$STAGE/server" "$OUT"
 cp mcpb/manifest.json LICENSE "$STAGE/"
 cp mcpb/icon.png "$STAGE/icon.png"
-cp server/server.js server/format.js server/deploy.js server/package.json server/package-lock.json "$STAGE/server/"
+cp server/server.js server/format.js server/deploy.js server/browser-target.js server/package.json server/package-lock.json "$STAGE/server/"
 git archive HEAD extension | tar -x -C "$STAGE"
 rm -f "$STAGE/extension/key.json"
 (cd "$STAGE/server" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error)

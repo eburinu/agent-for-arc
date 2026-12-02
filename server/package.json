@@ -1,6 +1,6 @@
 {
   "name": "agent-for-arc-server",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Connects compatible MCP clients to the Agent for Arc browser extension. Based on OpenDia (MIT).",
   "main": "server.js",

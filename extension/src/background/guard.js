@@ -63,6 +63,54 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // installer (server/deploy.js). Checked before every connection so a new key
 // is picked up without the user doing anything.
 export async function adoptBundledKey() {
+  // Zen/Firefox keeps the connection secret in the local native host instead
+  // of shipping key.json inside the add-on package. The browser only launches
+  // this host for the fixed Gecko add-on ID in the host manifest.
+  if (String(chrome.runtime.getURL("/")).startsWith("moz-extension://")) {
+    try {
+      const port = chrome.runtime.connectNative("com.eburinu.agent_for_arc");
+      const config = await new Promise((resolve, reject) => {
+        let timer;
+        let settled = false;
+        const finish = (callback, value) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { port.disconnect(); } catch {}
+          callback(value);
+        };
+        timer = setTimeout(() => finish(reject, new Error("Zen native host timed out")), 8000);
+        port.onMessage.addListener((message) => {
+          finish(resolve, message);
+        });
+        port.onDisconnect.addListener(() => {
+          finish(reject, new Error(chrome.runtime.lastError?.message || "Zen native host disconnected"));
+        });
+        try {
+          const url = new URL(chrome.runtime.getURL("/"));
+          port.postMessage({ type: "configure", origin: `${url.protocol}//${url.host}` });
+        } catch (error) {
+          finish(reject, error);
+        }
+      });
+      const nativeToken = String(config?.token || "").toLowerCase();
+      if (config?.ok && /^[0-9a-f]{64}$/.test(nativeToken)) {
+        if (settings.token !== nativeToken) {
+          settings.token = nativeToken;
+          await chrome.storage.local.set({ token: nativeToken });
+        }
+        if (Number.isInteger(config.port) && config.port > 0 && config.port < 65536) {
+          if (settings.port !== config.port) {
+            settings.port = config.port;
+            await chrome.storage.local.set({ port: config.port });
+          }
+        }
+        return;
+      }
+    } catch (error) {
+      console.warn("Zen native host configuration failed", error);
+    }
+  }
   let token;
   try {
     const response = await fetch(chrome.runtime.getURL("key.json"), { cache: "no-store" });

@@ -16,17 +16,11 @@ export async function sendContentAction(browser, tabId, action, data, ensureRead
     let response;
     let channelError;
     try {
-      response = await new Promise((resolve, reject) => {
-        browser.tabs.sendMessage(tabId, { action, data }, (reply) => {
-          const error = browser.runtime.lastError;
-          if (error) reject(new Error(error.message));
-          else resolve(reply);
-        });
-      });
+      response = await browser.tabs.sendMessage(tabId, { action, data });
     } catch (error) { channelError = error; }
     // Only transport loss can be explained by navigation. An explicit page
     // failure must remain a failure, even if another navigation also occurred.
-    const closedChannel = channelError && /message (?:port|channel) (?:is )?closed/i.test(channelError.message);
+    const closedChannel = channelError && /message (?:port|channel) (?:is )?closed|message manager disconnected/i.test(channelError.message);
     if (watchesNavigation && (closedChannel || (response?.success && response.data?.success !== false))) {
       if (!started && (closedChannel || Number(data?.wait_after) === 0)) {
         await new Promise((resolve) => setTimeout(resolve, graceMs));

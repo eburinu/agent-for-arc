@@ -11,6 +11,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const WebSocket = require("ws");
+const { configureBrowser } = require("../browser-target.js");
 
 const SERVER = path.join(__dirname, "..", "server.js");
 const EXTENSION_ORIGIN = "chrome-extension://dllpmmijlpleaoifjffigbcilgmhjpla";
@@ -123,12 +124,62 @@ test("authenticated extension registers tools and serves calls", async () => {
   await server.waitFor("registered 1 tools");
 
   const list = await server.rpc("tools/list", {});
-  assert.deepEqual(list.result.tools.map((t) => t.name), ["tab_list"]);
+  assert.deepEqual(list.result.tools.map((t) => t.name), ["browser_status", "browser_select", "tab_list"]);
 
   const call = await server.rpc("tools/call", { name: "tab_list", arguments: {} });
   assert.equal(call.result.isError, false);
   ws.close();
   server.child.kill();
+});
+
+test("one explicit browser selection rejects the other browser and keeps the existing tool surface", async () => {
+  const dir = fs.mkdtempSync(path.join(DATA_DIR, "target-"));
+  fs.writeFileSync(path.join(dir, "token"), TOKEN + "\n");
+  const search = "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  const zen = "moz-extension://11111111-2222-4333-8444-555555555555";
+  configureBrowser(dir, "search", search);
+  configureBrowser(dir, "zen", zen);
+  const server = startServer({ CFA_DATA_DIR: dir });
+  const call = (name, args = {}) => server.rpc("tools/call", { name, arguments: args });
+  const state = (response) => JSON.parse(response.result.content[0].text);
+  const fakeReply = (msg, sock) => sock.send(JSON.stringify({ id: msg.id, result: { success: true, tabs: [] } }));
+  await server.waitFor("Listening on");
+  const arc = await connectExtension({ tools: [TOOL] });
+  try {
+    await server.waitFor("registered 1 tools");
+    assert.equal(state(await call("browser_status")).selected, "arc");
+    assert.equal((await connectExtension({ origin: search })).refusedStatus, 403);
+    assert.equal(state(await call("browser_select", { browser: "search" })).selected, "search");
+    assert.equal((await connectExtension()).refusedStatus, 403);
+    let finishRun, runStarted;
+    const running = new Promise(resolve => { runStarted = resolve; });
+    const searchClient = await connectExtension({
+      origin: search, tools: [TOOL],
+      onCall: (msg, sock) => {
+        if (msg.method !== "run_steps") return fakeReply(msg, sock);
+        finishRun = () => sock.send(JSON.stringify({ id: msg.id, result: { success: true, steps_total: 0 } }));
+        runStarted();
+      },
+    });
+    await server.waitFor("registered 1 tools", 5000, 2);
+    assert.equal((await call("tab_list")).result.isError, false);
+    assert.equal((await connectExtension({ origin: search })).closedCode, 4008);
+    const run = call("run_steps");
+    await running;
+    assert.equal((await call("browser_select", { browser: "zen" })).result.isError, true);
+    finishRun();
+    assert.equal((await run).result.isError, false);
+    assert.equal(state(await call("browser_select", { browser: "zen" })).selected, "zen");
+    assert.equal((await connectExtension({ origin: search })).refusedStatus, 403);
+    const zenClient = await connectExtension({ origin: zen, tools: [TOOL], onCall: fakeReply });
+    await server.waitFor("registered 1 tools", 5000, 3);
+    assert.equal((await call("tab_list")).result.isError, false);
+    zenClient.ws.close();
+    searchClient.ws.close();
+  } finally {
+    arc.ws.close();
+    server.child.kill();
+  }
 });
 
 test("refuses a wrong token, foreign origins and unauthenticated roles", async () => {

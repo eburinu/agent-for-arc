@@ -7,14 +7,6 @@ import * as guard from "./guard.js";
 import { sendContentAction } from "./content-transport.mjs";
 import { getAvailableTools, STEP_TOOLS } from "./tools.mjs";
 
-// Browser detection (kept for upstream code paths that branch on it)
-const browserInfo = {
-  isFirefox: false,
-  isChrome: true,
-  isServiceWorker: true,
-  manifestVersion: browser.runtime.getManifest().manifest_version
-};
-
 // ---------------------------------------------------------------------------
 // Connection to the local Agent for Arc server
 //
@@ -242,14 +234,9 @@ function pingContentScript(tabId, timeoutMs) {
       reject(new Error(`Content script ping timeout after ${timeoutMs}ms`));
     }, timeoutMs);
 
-    browser.tabs.sendMessage(tabId, { action: 'ping' }, (response) => {
-      clearTimeout(timer);
-      if (browser.runtime.lastError) {
-        reject(new Error(browser.runtime.lastError.message));
-      } else {
-        resolve(response);
-      }
-    });
+    browser.tabs.sendMessage(tabId, { action: 'ping' })
+      .then(resolve, reject)
+      .finally(() => clearTimeout(timer));
   });
 }
 

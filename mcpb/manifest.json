@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "claude-for-arc",
   "display_name": "Agent for Arc",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Управление Arc через локальное расширение Agent for Arc.",
   "long_description": "Основано на OpenDia (MIT). При первом запуске загрузите папку расширения, которую откроет Finder, через «Загрузить распакованное» на странице arc://extensions. Локальный ключ создаётся автоматически. По умолчанию доступны вкладки, открытые через инструменты расширения.",
   "author": {

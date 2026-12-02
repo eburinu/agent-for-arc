@@ -6,10 +6,15 @@ function fixture(dispatch) {
   const listeners = new Set();
   let calls = 0;
   const browser = {
-    runtime: {},
     tabs: {
       onUpdated: { addListener: fn => listeners.add(fn), removeListener: fn => listeners.delete(fn) },
-      sendMessage(id, message, callback) { calls++; dispatch({ browser, callback, update: (status, tab = id) => { for (const fn of listeners) fn(tab, { status }); } }); },
+      sendMessage(id) {
+        calls++;
+        return new Promise((resolve, reject) => dispatch({
+          resolve, reject,
+          update: (status, tab = id) => { for (const fn of listeners) fn(tab, { status }); },
+        }));
+      },
     },
   };
   return { browser, listeners, calls: () => calls };
@@ -19,11 +24,9 @@ const closed = 'A listener indicated an asynchronous response by returning true,
 
 test('reload channel loss succeeds only after observed complete and readiness, without replay', async () => {
   let ready = 0;
-  const f = fixture(({ browser, callback, update }) => {
+  const f = fixture(({ reject, update }) => {
     update('loading');
-    browser.runtime.lastError = { message: closed };
-    callback();
-    delete browser.runtime.lastError;
+    reject(new Error(closed));
     setTimeout(() => update('complete'), 10);
   });
   const result = await sendContentAction(f.browser, 1, 'element_click', {}, async () => { ready++; }, options);
@@ -35,8 +38,8 @@ test('reload channel loss succeeds only after observed complete and readiness, w
 
 test('zero-wait click waits for navigation that starts after its response', async () => {
   let loaded = false;
-  const f = fixture(({ callback, update }) => {
-    callback({ success: true, data: { success: true } });
+  const f = fixture(({ resolve, update }) => {
+    resolve({ success: true, data: { success: true } });
     setTimeout(() => update('loading'), 0);
     setTimeout(() => { loaded = true; update('complete'); }, 10);
   });
@@ -45,10 +48,9 @@ test('zero-wait click waits for navigation that starts after its response', asyn
 });
 
 test('channel loss without navigation remains an error', async () => {
-  const f = fixture(({ browser, callback, update }) => {
+  const f = fixture(({ reject, update }) => {
     update('loading', 99); // A different tab is not evidence.
-    browser.runtime.lastError = { message: closed };
-    callback();
+    reject(new Error(closed));
   });
   await assert.rejects(sendContentAction(f.browser, 1, 'element_click', {}, async () => {}, options), /channel closed/);
   assert.equal(f.calls(), 1);
@@ -57,10 +59,10 @@ test('channel loss without navigation remains an error', async () => {
 
 test('unrelated errors and explicit page errors cannot be hidden by navigation', async () => {
   for (const explicit of [true, false]) {
-    const f = fixture(({ browser, callback, update }) => {
+    const f = fixture(({ reject, resolve, update }) => {
       update('loading'); update('complete');
-      if (!explicit) browser.runtime.lastError = { message: 'Permission denied' };
-      callback(explicit ? { success: false, error: 'Click failed' } : undefined);
+      if (explicit) resolve({ success: false, error: 'Click failed' });
+      else reject(new Error('Permission denied'));
     });
     await assert.rejects(sendContentAction(f.browser, 1, 'element_click', {}, async () => {}, options), explicit ? /Click failed/ : /Permission denied/);
     assert.equal(f.listeners.size, 0);
@@ -68,7 +70,7 @@ test('unrelated errors and explicit page errors cannot be hidden by navigation',
 });
 
 test('unfinished navigation fails instead of reporting success', async () => {
-  const f = fixture(({ callback, update }) => { update('loading'); callback({ success: true, data: {} }); });
+  const f = fixture(({ resolve, update }) => { update('loading'); resolve({ success: true, data: {} }); });
   await assert.rejects(sendContentAction(f.browser, 1, 'element_click', {}, async () => {}, options), /navigation did not finish/);
   assert.equal(f.listeners.size, 0);
 });
