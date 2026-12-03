@@ -76,6 +76,7 @@ class ConnectionManager {
     await guard.adoptBundledKey();
     const { token, port } = guard.getSettings();
     this.activeToken = token;
+    this.activePort = Number(port) || 5555;
     if (!/^[0-9a-f]{64}$/.test(token || "")) {
       this.setState("nokey");
       throw new Error("Нет ключа подключения");
@@ -83,7 +84,8 @@ class ConnectionManager {
 
     this.closeSocket();
     this.setState("connecting");
-    const socket = new WebSocket(`ws://127.0.0.1:${Number(port) || 5555}`);
+    const endpoint = `ws://127.0.0.1:${this.activePort}`;
+    const socket = new WebSocket(endpoint);
     this.mcpSocket = socket;
     this.authenticated = false;
     const clientNonce = randomHex();
@@ -92,8 +94,14 @@ class ConnectionManager {
     return new Promise((resolve, reject) => {
       const fail = (error) => { clearTimeout(timer); reject(error); };
       const timer = setTimeout(() => {
-        if (this.mcpSocket === socket) this.closeSocket();
-        fail(new Error("Локальный сервер Agent for Arc не ответил"));
+        const stage = serverNonce ? "подтверждение ключа" :
+          socket.readyState === WebSocket.OPEN ? "ответ сервера" : "открытие соединения";
+        if (this.mcpSocket === socket) {
+          this.closeSocket();
+          this.setState("offline");
+          this.scheduleReconnect();
+        }
+        fail(new Error(`Локальный сервер Agent for Arc (${endpoint}): тайм-аут, ${stage}`));
       }, 8000);
 
       socket.onmessage = async (event) => {
@@ -1372,9 +1380,9 @@ chrome.runtime.onInstalled.addListener(tryConnect);
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  // A key adopted from key.json by the connection being set up is not a
-  // reason to tear that connection down.
-  if (changes.port || (changes.token && changes.token.newValue !== connectionManager.activeToken)) {
+  // Keep the connection when storage confirms the key or port it already uses.
+  const portChanged = changes.port && (Number(changes.port.newValue) || 5555) !== connectionManager.activePort;
+  if (portChanged || (changes.token && changes.token.newValue !== connectionManager.activeToken)) {
     connectionManager.closeSocket();
     tryConnect();
   } else if (changes.allowHistory || changes.scope) {

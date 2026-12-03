@@ -85,14 +85,9 @@ export function configure({ extensionId, message, env = process.env, root = path
   const tokenPath = path.join(dataDir, "token");
   const token = fs.readFileSync(tokenPath, "utf8").trim();
   if (!/^[0-9a-f]{64}$/.test(token)) throw new Error("invalid local bridge key");
-  const resultValue = { ok: true, token };
-  const configuredPort = env.CFA_PORT ?? localConfig.port;
-  if (configuredPort !== undefined) {
-    const port = Number(configuredPort);
-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("invalid bridge port");
-    resultValue.port = port;
-  }
-  return resultValue;
+  const port = Number(env.CFA_PORT ?? localConfig.port ?? 5555);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("invalid bridge port");
+  return { ok: true, token, port };
 }
 
 async function main() {

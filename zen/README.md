@@ -14,6 +14,8 @@ Firefox's native host manifest allows only `agent-for-arc@eburinu`. The host cal
 
 The installer registers the native host in the standard per-user Mozilla macOS location and places the unpacked add-on under `~/claude-for-arc/zen/extension`. Use `about:debugging` → **This Firefox** → **Load Temporary Add-on** and select `manifest.json` for the first smoke test. Temporary add-ons are removed when Zen restarts. A signed XPI is required before durable distribution is claimed.
 
+To update an already loaded add-on, rerun the installer and click **Reload** next to Agent for Arc in `about:debugging`. The native host sends the current bridge port on each connection, including the default `5555`.
+
 ## Build and test
 
 ```sh

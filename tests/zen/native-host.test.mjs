@@ -55,6 +55,11 @@ test("host configures only a moz-extension origin and returns the local key", ()
   assert.deepEqual(response, { ok: true, token, port: 5678 });
   assert.deepEqual(calls[0].slice(0, 2), ["/usr/bin/node", [path.join(dir, "server", "server.js"), "--configure-browser", "zen", "moz-extension://test-profile-id"]]);
   assert.equal(calls[0][2].stdio[1], "ignore");
+  assert.deepEqual(configure({
+    extensionId: ADDON_ID,
+    message: { type: "configure", origin: "moz-extension://test-profile-id" },
+    env: { CFA_DATA_DIR: dir }, root: dir, run: () => ({ status: 0 }),
+  }), { ok: true, token, port: 5555 });
 });
 
 test("host rejects non-extension origins and bad bridge keys", () => {
