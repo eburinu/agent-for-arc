@@ -427,19 +427,7 @@ async function executeTool(method, params, checked) {
     case "tab_close":
       return closeTabs(params);
     case "tab_list":
-      result = await listTabs(params);
-      if (checked.filterTabs) {
-        const hiddenCount = result.tabs.filter((tab) => !guard.isAgentTab(tab.id)).length;
-        result.tabs = result.tabs.filter((tab) => guard.isAgentTab(tab.id));
-        result.count = result.tabs.length;
-        result.summary = {
-          total_tabs: result.tabs.length,
-          active_tab: result.tabs.find((tab) => tab.active)?.id || null,
-          hidden_user_tabs: hiddenCount,
-          note: "Agent for Arc: only tabs opened by the agent are listed; the user's own tabs are hidden.",
-        };
-      }
-      return result;
+      return listTabs(params, checked.filterTabs);
     case "tab_switch":
       return switchToTab(params.tab_id);
     case "element_get_state":
@@ -935,7 +923,7 @@ async function closeTabs(params) {
   };
 }
 
-async function listTabs(params) {
+async function listTabs(params, filterTabs) {
   const { 
     current_window_only = true, 
     include_details = true,
@@ -947,7 +935,8 @@ async function listTabs(params) {
     queryOptions.currentWindow = true;
   }
   
-  const tabs = await browser.tabs.query(queryOptions);
+  const queriedTabs = await browser.tabs.query(queryOptions);
+  const tabs = filterTabs ? queriedTabs.filter((tab) => guard.isAgentTab(tab.id)) : queriedTabs;
   
   // Check content script status if requested
   const contentScriptStatuses = new Map();
@@ -1005,6 +994,10 @@ async function listTabs(params) {
     total_tabs: tabList.length,
     active_tab: tabs.find(tab => tab.active)?.id || null
   };
+  if (filterTabs) {
+    summary.hidden_user_tabs = queriedTabs.length - tabs.length;
+    summary.note = "Agent for Arc: only tabs opened by the agent are listed; the user's own tabs are hidden.";
+  }
   
   if (check_content_script) {
     const readyTabs = tabList.filter(tab => tab.content_script?.ready).length;

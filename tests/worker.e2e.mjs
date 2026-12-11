@@ -99,6 +99,12 @@ check("navigate with no agent tab opens a new tab", !r.err && tabs.size === 2, r
 const agentId = Math.max(...tabs.keys());
 check("tab_create waited for the page to load", tabs.get(agentId).status === "complete", tabs.get(agentId).status);
 
+pageCalls.length = 0;
+r = await call("tab_list", { check_content_script: true });
+const probedTabs = pageCalls.filter(({ action }) => action === "ping").map(({ id }) => id);
+check("tab_list only probes agent tabs in own scope",
+  !r.err && probedTabs.length === 1 && probedTabs[0] === agentId, JSON.stringify(probedTabs));
+
 r = await call("page_navigate", { url: "https://example.org/next" });
 check("navigate returns only after the new page loaded", !r.err && tabs.get(agentId).status === "complete" && tabs.get(agentId).url === "https://example.org/next", JSON.stringify(tabs.get(agentId)) + r.text);
 
@@ -158,8 +164,11 @@ await chrome.storage.local.set({ scope: "all" });
 pageCalls.length = 0;
 r = await call("page_analyze", { tab_id: 1 });
 check("scope all: user tab allowed", !r.err && pageCalls.some((c) => c.id === 1), r.text);
-r = await call("tab_list", {});
+pageCalls.length = 0;
+r = await call("tab_list", { check_content_script: true });
 check("scope all: tab_list shows user tabs", r.text.includes("user.example"), r.text);
+check("scope all: tab_list can probe user tabs when requested",
+  !r.err && pageCalls.some(({ id, action }) => id === 1 && action === "ping"));
 await chrome.storage.local.set({ scope: "own" });
 
 r = await call("tab_close", { tab_id: agentId });
