@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agent for Arc manual installer for macOS.
+# Agent for Browser manual installer for macOS.
 #
 # Copies the extension and server to ~/claude-for-arc (or $CFA_HOME), creates
 # the local connection key and prepares the extension for Arc.
@@ -118,7 +118,7 @@ if [ "${CFA_NO_OPEN:-0}" != 1 ]; then open -R "$DEST/extension" 2>/dev/null || t
 pause "Нажмите Enter, когда расширение появится в Arc… "
 
 say "3. Ключ подключения уже лежит в папке расширения, вставлять его не нужно."
-say "4. Откройте новую сессию в настроенном MCP-клиенте. Инструменты Agent for Arc появятся в сессии."
+say "4. Откройте новую сессию в настроенном MCP-клиенте. Инструменты Agent for Browser появятся в сессии."
 say ""
 say "Если расширение пишет «Сервер не запущен»: bash \"$DEST/scripts/doctor.sh\""
 say ""

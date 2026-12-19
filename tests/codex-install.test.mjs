@@ -19,8 +19,9 @@ function fixture(t) {
   fs.mkdirSync(path.join(bundle, 'extension'), { recursive: true });
   fs.copyFileSync(new URL('codex/install.cjs', root), path.join(bundle, 'install.cjs'));
   fs.copyFileSync(new URL('server/deploy.js', root), path.join(bundle, 'server/deploy.js'));
-  fs.writeFileSync(path.join(bundle, 'server/package.json'), JSON.stringify({ version: '0.6.0' }));
-  fs.writeFileSync(path.join(bundle, 'extension/manifest.json'), JSON.stringify({ version: '0.6.0', name: 'Agent for Arc' }));
+  const manifest = JSON.parse(fs.readFileSync(new URL('extension/manifest.json', root), 'utf8'));
+  fs.writeFileSync(path.join(bundle, 'server/package.json'), JSON.stringify({ version: manifest.version }));
+  fs.writeFileSync(path.join(bundle, 'extension/manifest.json'), JSON.stringify(manifest));
   for (const file of ['LICENSE', 'NODE-LICENSE']) fs.writeFileSync(path.join(bundle, file), 'test license');
   // Use the actual deployer, with an isolated minimal server: no browser, API,
   // websocket or dependency installation is needed to test the installer.
@@ -102,7 +103,7 @@ test('upgrade replaces old Claude extension and original launcher, retains key a
   const result = f.run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /arc:\/\/extensions/);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(f.target, 'manifest.json'))).name, 'Agent for Arc');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(f.target, 'manifest.json'))).name, 'Agent for Browser');
   assert.equal(fs.existsSync(path.join(f.target, 'obsolete.txt')), false);
   assert.equal(JSON.parse(fs.readFileSync(path.join(f.target, 'key.json'))).token, 'a'.repeat(64));
   assert.match(fs.readFileSync(f.launcher, 'utf8'), /CFA_DEPLOY_EXTENSION=1/);

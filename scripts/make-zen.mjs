@@ -41,5 +41,5 @@ fs.mkdirSync(path.join(out, "zen"), { recursive: true });
 fs.copyFileSync(path.join(root, "zen/native-host.mjs"), path.join(out, "zen/native-host.mjs"));
 fs.copyFileSync(path.join(root, "zen/README.md"), path.join(out, "zen/README.md"));
 fs.copyFileSync(path.join(root, "scripts/install-zen.sh"), path.join(out, "install-zen.sh"));
-fs.writeFileSync(path.join(out, ".zen-package"), "Agent for Arc Zen build directory\n");
+fs.writeFileSync(path.join(out, ".zen-package"), "Agent for Browser Zen build directory\n");
 console.log(`Zen add-on package prepared at ${out}`);

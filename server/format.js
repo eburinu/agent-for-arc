@@ -2,7 +2,7 @@
 // (aeonfun/opendia, MIT) so upstream fixes stay easy to port.
 
 // Tool result formatting
-// Agent for Arc: the formatters below come from OpenDia and end every reply
+// Agent for Browser: the formatters below come from OpenDia and end every reply
 // with a JSON block of tool name / timing. Clients read each reply again on every
 // later step, so that block is dropped, and run_steps gets a compact report.
 const METADATA_TAIL = /\s*\{\s*"tool":[^{}]*\}\s*$/;

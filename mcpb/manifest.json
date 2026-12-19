@@ -1,9 +1,9 @@
 {
   "manifest_version": "0.3",
   "name": "claude-for-arc",
-  "display_name": "Agent for Arc",
-  "version": "0.7.1",
-  "description": "Управление Arc, Chrome и Search через локальное расширение Agent for Arc.",
+  "display_name": "Agent for Browser",
+  "version": "0.7.2",
+  "description": "Управление Arc, Chrome и Search через локальное расширение Agent for Browser.",
   "long_description": "Один раз загрузите подготовленное расширение в настройках своего браузера. См. инструкцию в README проекта. Локальный ключ создаётся автоматически. По умолчанию доступны вкладки, открытые через инструменты расширения. Основано на OpenDia (MIT).",
   "author": {
     "name": "eburinu"

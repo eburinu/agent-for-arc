@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Agent for Arc MCP server.
+// Agent for Browser MCP server.
 //
 // Speaks MCP over stdio to the selected client and drives the browser through
 // the extension over a WebSocket on 127.0.0.1. Based on OpenDia
@@ -518,10 +518,10 @@ function notConnectedText() {
     return `${NAMES[config.selected]} не подключён. Проверьте расширение в выбранном браузере и нажмите «Переподключить».`;
   }
   if (deployed) {
-    return "Agent for Arc не подключён. Откройте в Arc arc://extensions и проверьте, что расширение включено. " +
+    return "Agent for Browser не подключён. Откройте в Arc arc://extensions и проверьте, что расширение включено. " +
       `При первой установке включите режим разработчика и загрузите папку ${deployed.target}. Локальный ключ подготовлен автоматически.`;
   }
-  return "Agent for Arc не подключён. Откройте Arc, проверьте расширение на arc://extensions и нажмите «Переподключить». " +
+  return "Agent for Browser не подключён. Откройте Arc, проверьте расширение на arc://extensions и нажмите «Переподключить». " +
     "Если клиент настроен вручную, проверьте, что сервер запущен с CFA_DEPLOY_EXTENSION=1 для автоматической подготовки ключа.";
 }
 
@@ -594,7 +594,7 @@ async function handleMCPRequest(request) {
           capabilities: { tools: { listChanged: true } },
           serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
           instructions:
-            "Controls Arc, Chrome, Search, or Zen through the Agent for Arc extension. " +
+            "Controls Arc, Chrome, Search, or Zen through the Agent for Browser extension. " +
             "When the user explicitly names a browser, use browser_select and then start with tab_create or tab_list. " +
             "Use run_steps for sequences and target elements by visible text or label. " +
             "By default the extension limits access to tabs opened through its tools. " +

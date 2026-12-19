@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agent for Arc diagnostics for the local MCP bridge and browser extension.
+# Agent for Browser diagnostics for the local MCP bridge and browser extension.
 # Does not print the local connection key.
 #
 #   bash ~/claude-for-arc/scripts/doctor.sh
@@ -57,14 +57,14 @@ if [ -n "$PIDS" ]; then ok "Запущено процессов сервера: 
 LISTENER="$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR>1 {print $1" (pid "$2")"}' | head -1)"
 if [ -n "$LISTENER" ]; then
   if pgrep -f "$SERVER" | grep -qx "$(lsof -tnP -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null | head -1)"; then
-    ok "Порт $PORT слушает сервер Agent for Arc — расширение должно подключиться"
+    ok "Порт $PORT слушает сервер Agent for Browser — расширение должно подключиться"
   else
     bad "Порт $PORT занят другой программой: $LISTENER"
   fi
 else
   bad "Порт $PORT никто не слушает"
   if [ -z "$PIDS" ]; then
-    info "Откройте новую сессию в MCP-клиенте, в котором настроен Agent for Arc."
+    info "Откройте новую сессию в MCP-клиенте, в котором настроен Agent for Browser."
   fi
 fi
 

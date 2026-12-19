@@ -1,5 +1,5 @@
 #!/bin/bash
-# Removes the manual Agent for Arc installation, its legacy registrations and,
+# Removes the manual Agent for Browser installation, its legacy registrations and,
 # if you agree, the connection key. The extension itself is removed in Arc.
 set -euo pipefail
 
@@ -32,7 +32,7 @@ main() {
     rm -rf "$DEST"
     say "Удалена папка $DEST."
   elif [ -e "$DEST" ]; then
-    say "Папка $DEST не похожа на установку Agent for Arc."
+    say "Папка $DEST не похожа на установку Agent for Browser."
   fi
 
   if [ -f "$DATA/token" ]; then
@@ -41,7 +41,7 @@ main() {
   fi
 
   say ""
-  say "Если расширение больше не используется, удалите Agent for Arc на странице arc://extensions."
+  say "Если расширение больше не используется, удалите Agent for Browser на странице arc://extensions."
 }
 
 main "$@"

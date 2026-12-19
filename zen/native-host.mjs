@@ -96,7 +96,7 @@ async function main() {
     writeMessage(result);
   } catch (error) {
     // Keep diagnostics off stdout: it is the framed native messaging channel.
-    process.stderr.write(`Agent for Arc native host: ${error.message}\n`);
+    process.stderr.write(`Agent for Browser native host: ${error.message}\n`);
     writeMessage({ ok: false, error: error.message });
     process.exitCode = 1;
   }
